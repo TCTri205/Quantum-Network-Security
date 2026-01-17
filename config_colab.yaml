@@ -1,0 +1,33 @@
+# Hybrid Quantum-Classical SVM Configuration - COLAB OVERRIDE
+# This file overrides specific settings in config.yaml when running on Google Colab
+
+# ==================== DATA CONFIGURATION ====================
+data:
+  # Data loading - Point to Google Drive
+  # Ensure you mount drive to /content/drive
+  data_dir: "/content/drive/MyDrive/QUANTUM_SVM_Results/data/raw"
+  
+  # Output directories on Drive
+  processed_dir: "/content/drive/MyDrive/QUANTUM_SVM_Results/data/processed"
+  model_dir: "/content/drive/MyDrive/QUANTUM_SVM_Results/models"
+  results_dir: "/content/drive/MyDrive/QUANTUM_SVM_Results/results"
+  cache_dir: "/content/drive/MyDrive/QUANTUM_SVM_Results/cache"
+
+# ==================== QUANTUM CONFIGURATION ====================
+quantum:
+  # Kernel cache on Drive
+  cache_dir: "/content/drive/MyDrive/QUANTUM_SVM_Results/cache/kernels"
+  
+  # Backend
+  # On Colab we might want fewer shots or different simulator settings if needed
+  backend: "aer_simulator"
+
+# ==================== LOGGING ====================
+logging:
+  # Log to Drive
+  log_file: "/content/drive/MyDrive/QUANTUM_SVM_Results/logs/training_colab.log"
+
+# ==================== VISUALIZATION ====================
+visualization:
+  # Save plots to Drive
+  plot_dir: "/content/drive/MyDrive/QUANTUM_SVM_Results/results/plots"

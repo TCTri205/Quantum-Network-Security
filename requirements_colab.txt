@@ -1,0 +1,14 @@
+# Quantum Computing (Required installation on Colab)
+qiskit>=1.0.0
+qiskit-machine-learning>=0.7.0
+qiskit-aer>=0.13.0
+
+# Utilities
+pyyaml>=6.0
+category_encoders>=2.6.3
+
+# Visualization
+seaborn>=0.13.0
+
+# Note: numpy, pandas, torch, matplotlib, sklearn are pre-installed on Colab
+# We rely on Colab's versions for better compatibility with their GPU runtimes

@@ -1,0 +1,188 @@
+# Hybrid Quantum-Classical SVM Configuration
+# System Design V3 - Cascade Architecture
+
+# ==================== DATA CONFIGURATION ====================
+data:
+  # Data loading
+  data_dir: "data/raw"
+  use_mock_data: true  # Set to false for real NSL-KDD data
+  mock_train_samples: 2000
+  mock_test_samples: 1000
+  
+  # Output directories
+  processed_dir: "data/processed"
+  model_dir: "models"
+  results_dir: "results"
+  cache_dir: "cache"
+
+# ==================== PREPROCESSING ====================
+preprocessing:
+  # Feature selection
+  selection_k: 20  # Number of features after SelectKBest
+  
+  # Scaling
+  scale_min: 0.0
+  scale_max: 3.14159  # pi for quantum encoding
+  
+  # Target encoding
+  target_encoding_smoothing: 10
+
+# ==================== CLASSICAL FILTER (STAGE 1) ====================
+classical:
+  # Cascade filter
+  uncertainty_threshold: 0.85  # Samples with confidence < threshold go to quantum
+  
+  # Random Forest parameters
+  n_estimators: 200
+  max_depth: 20
+  min_samples_split: 10
+  min_samples_leaf: 5
+  max_features: "sqrt"
+  
+  # Training
+  random_state: 42
+  n_jobs: -1  # Use all CPU cores
+  
+  # Adaptive threshold tuning
+  use_adaptive_threshold: false
+  target_cascade_efficiency: 0.85  # Target 85% easy samples
+
+# ==================== AUTOENCODER (STAGE 2a) ====================
+autoencoder:
+  # Architecture
+  input_dim: 20
+  latent_dim: 4  # Must match n_qubits
+  hidden_dims: [16, 8]
+  
+  # Training
+  epochs: 50
+  batch_size: 64
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  
+  # Loss weights
+  reconstruction_weight: 0.7  # Alpha
+  classification_weight: 0.3  # Beta
+  
+  # Regularization
+  dropout_rate: 0.2
+  use_batch_norm: true
+  
+  # Device
+  device: "cpu"  # "cuda" if GPU available
+
+# ==================== QUANTUM KERNEL (STAGE 2b) ====================
+quantum:
+  # Quantum circuit
+  n_qubits: 4  # Must match latent_dim
+  feature_map: "zz"  # Options: "zz", "pauli"
+  reps: 2  # Feature map repetitions
+  entanglement: "full"  # Options: "full", "linear", "circular"
+  
+  # Kernel computation
+  use_kernel_cache: true
+  cache_dir: "cache/kernels"
+  
+  # Backend
+  backend: "aer_simulator"  # For local simulation
+  shots: null  # null for statevector simulation
+  
+  # QSVM parameters
+  svm_C: 1.0  # Regularization parameter
+  svm_gamma: "scale"
+
+# ==================== HYBRID SYSTEM ====================
+hybrid:
+  # System mode
+  use_quantum: true  # If false, use classical SVM for hard samples
+  
+  # Validation
+  validation_split: 0.2
+  
+  # Performance
+  verbose: true
+  
+  # Model saving
+  save_model: true
+  save_intermediate: true  # Save intermediate representations
+
+# ==================== EXPERIMENT CONFIGURATION ====================
+experiment:
+  # Experiment tracking
+  experiment_name: "hybrid_cascade_v3"
+  run_name: null  # Auto-generated if null
+  
+  # Random seeds
+  random_seed: 42
+  numpy_seed: 42
+  torch_seed: 42
+  
+  # Evaluation
+  metrics:
+    - "accuracy"
+    - "f1_score"
+    - "precision"
+    - "recall"
+    - "confusion_matrix"
+  
+  # Ablation studies (optional)
+  ablation:
+    enabled: false
+    studies:
+      - "pca_vs_autoencoder"  # Compare PCA vs Autoencoder
+      - "classical_vs_quantum"  # Compare Classical SVM vs QSVM
+      - "threshold_sensitivity"  # Test different cascade thresholds
+
+# ==================== LOGGING ====================
+logging:
+  # Log file
+  log_file: "logs/training.log"
+  log_level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  
+  # Console output
+  console_output: true
+  
+  # Metrics tracking
+  track_cascade_efficiency: true
+  track_training_time: true
+  track_inference_time: true
+
+# ==================== HYPERPARAMETER TUNING ====================
+tuning:
+  # Enable hyperparameter search
+  enabled: false
+  
+  # Search method
+  method: "grid"  # Options: "grid", "random"
+  
+  # Parameters to tune
+  param_grid:
+    classical:
+      uncertainty_threshold: [0.75, 0.80, 0.85, 0.90]
+      n_estimators: [100, 200, 300]
+    
+    autoencoder:
+      learning_rate: [0.0001, 0.001, 0.01]
+      reconstruction_weight: [0.5, 0.6, 0.7]
+    
+    quantum:
+      reps: [1, 2, 3]
+      svm_C: [0.1, 1.0, 10.0]
+  
+  # Cross-validation
+  cv_folds: 5
+
+# ==================== VISUALIZATION ====================
+visualization:
+  # Plot generation
+  generate_plots: true
+  plot_dir: "results/plots"
+  
+  # Plots to generate
+  plots:
+    - "cascade_distribution"  # Easy vs Hard sample distribution
+    - "confusion_matrix"
+    - "roc_curve"
+    - "feature_importance"  # From Random Forest
+    - "latent_space"  # t-SNE of latent representations
+    - "training_curves"  # Autoencoder loss curves
